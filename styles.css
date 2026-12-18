@@ -138,3 +138,8 @@
 .history-empty h3{margin:3px 0;color:var(--text)}
 .history-empty p{margin:0;max-width:560px;line-height:1.6}
 @media(max-width:640px){.primary-nav-item.is-in-development{min-width:94px}.history-event{grid-template-columns:1fr;gap:5px}.history-year{font-size:20px}.history-event-body{padding:14px}}
+
+
+/* History module */
+.history-subsections{margin-top:22px}.history-subsections .feature-card{min-height:145px}.history-admin-tools{margin:22px 0;padding:18px;border:1px solid var(--border);border-radius:12px;background:var(--surface2)}.history-admin-tools .workspace-grid{margin-top:12px}.history-workspace .history-intro{max-width:900px}.history-workspace .history-intro p{line-height:1.75;color:var(--muted)}.data-card a{display:inline-block;margin:7px 10px 7px 0;color:var(--accent)}
+@media(max-width:640px){.history-admin-tools{padding:13px}.history-subsections .feature-card{min-height:110px}}
