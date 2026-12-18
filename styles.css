@@ -70,3 +70,26 @@
 .admin-branches>.action-button{margin:4px 0 12px}
 .admin-branches .published-row{gap:12px;flex-wrap:wrap}
 @media(max-width:700px){.branch-switcher{max-width:135px;min-width:110px}.admin-branches{padding:12px}}
+
+
+/* Light theme: readable RP branch selector and branch management */
+.app.light .branch-switcher,
+.app.light .branch-switcher option,
+.app.light .admin-branches select {
+  background-color: #ffffff;
+  color: #18263a;
+  border-color: #cbd7e5;
+  color-scheme: light;
+}
+.app.light .admin-branches {
+  background: #ffffff;
+  color: #18263a;
+  border-color: #dce4ee;
+}
+.app.light .admin-branches .published-row,
+.app.light .admin-branches .published-row b {
+  color: #18263a;
+}
+.app.light .admin-branches .published-row small {
+  color: #68788e;
+}
