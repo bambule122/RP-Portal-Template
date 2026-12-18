@@ -115,3 +115,5 @@
 
 /* Primary navigation replaces the old long sidebar menu */
 .layout{grid-template-columns:minmax(0,1fr) 260px}.layout>.sidebar{display:none}
+
+.topbar .mobile-menu{display:none!important}
