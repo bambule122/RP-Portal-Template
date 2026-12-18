@@ -8,7 +8,7 @@ create index if not exists history_biographies_branch_name_idx on public.history
 alter table public.history_timeline enable row level security;alter table public.history_events enable row level security;alter table public.history_biographies enable row level security;
 grant select on public.history_timeline,public.history_events,public.history_biographies to anon,authenticated;
 grant insert,update,delete on public.history_timeline,public.history_events,public.history_biographies to authenticated;
-grant usage,select on all sequences in schema public to authenticated;
+grant usage,select on sequence public.history_timeline_id_seq,public.history_events_id_seq,public.history_biographies_id_seq to authenticated;
 do $$ declare t text; begin foreach t in array array['history_timeline','history_events','history_biographies'] loop
  execute format('drop policy if exists %I on public.%I',t||'_public_read',t);
  execute format('create policy %I on public.%I for select to anon using(status=''published'')',t||'_public_read',t);
