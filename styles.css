@@ -117,3 +117,24 @@
 .layout{grid-template-columns:minmax(0,1fr) 260px}.layout>.sidebar{display:none}
 
 .topbar .mobile-menu{display:none!important}
+
+
+/* History workspace and disabled navigation for unfinished sections */
+.primary-nav-label{display:flex;align-items:center;gap:7px;line-height:1.2}
+.primary-nav-item.is-in-development{flex-direction:column;align-items:center;gap:5px;cursor:not-allowed;opacity:.62}
+.primary-nav-item.is-in-development:hover{background:transparent;border-color:transparent;color:var(--muted);box-shadow:none}
+.primary-nav-item.is-in-development .primary-nav-label{flex-direction:column;gap:3px}
+.primary-nav-item.is-in-development small{font-size:9px;font-weight:600;letter-spacing:.02em;color:var(--muted);white-space:nowrap}
+.history-intro{padding:14px 16px;margin:12px 0 20px;border-left:3px solid var(--accent);background:var(--surface2);border-radius:0 9px 9px 0;color:var(--muted)}
+.history-intro p{margin:0;line-height:1.65}
+.history-timeline{position:relative;display:grid;gap:16px;margin:10px 0 20px;padding-left:4px}
+.history-event{display:grid;grid-template-columns:90px minmax(0,1fr);gap:16px;align-items:start;position:relative}
+.history-year{font-size:23px;font-weight:800;letter-spacing:-.04em;color:var(--accent);padding-top:2px}
+.history-event-body{padding:16px 18px;border:1px solid var(--border);border-radius:11px;background:var(--surface)}
+.history-event-body h3{margin:0 0 8px;font-size:16px;color:var(--text)}
+.history-event-body p{margin:0;color:var(--muted);line-height:1.65}
+.history-note{color:var(--muted);font-size:12px;margin-top:18px}
+.history-empty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:9px;padding:38px 18px;border:1px dashed var(--border);border-radius:12px;color:var(--muted)}
+.history-empty h3{margin:3px 0;color:var(--text)}
+.history-empty p{margin:0;max-width:560px;line-height:1.6}
+@media(max-width:640px){.primary-nav-item.is-in-development{min-width:94px}.history-event{grid-template-columns:1fr;gap:5px}.history-year{font-size:20px}.history-event-body{padding:14px}}
