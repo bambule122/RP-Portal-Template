@@ -93,3 +93,18 @@
 .app.light .admin-branches .published-row small {
   color: #68788e;
 }
+
+
+/* Economy expansion: responsive charts and enterprise register */
+.metric-line-chart{width:100%;overflow:hidden;margin:8px 0 2px}
+.metric-line-chart svg{display:block;width:100%;height:auto;max-height:230px;overflow:visible}
+.chart-axis{stroke:var(--border);stroke-width:1}
+.chart-line{stroke:var(--accent);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.chart-point{fill:var(--accent);stroke:var(--surface);stroke-width:2}
+.chart-label{fill:var(--muted);font:11px Manrope,Arial,sans-serif}
+.chart-data-row{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:8px;color:var(--text);font-size:12px}
+.chart-data-row small{color:var(--muted)}
+.enterprise-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}
+.enterprise-summary .metric-card{min-width:0}
+.enterprise-summary .metric-card b{overflow-wrap:anywhere}
+@media(max-width:680px){.enterprise-summary{grid-template-columns:1fr}.chart-data-row{gap:6px 10px}}
