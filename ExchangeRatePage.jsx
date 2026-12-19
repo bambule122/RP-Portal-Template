@@ -25,22 +25,34 @@ export default function ExchangeRatePage({ supabase, branchId, isAdmin, branchAr
   async function load() {
     if (!supabase || !branchId) return;
     setError('');
-    const [settingResult, historyResult] = await Promise.all([
+    const historyQuery = () => supabase.from('exchange_rate_history').select('*')
+      .eq('branch_id', branchId)
+      .order('effective_on', { ascending: false })
+      .order('created_at', { ascending: false });
+    const [settingResult, firstHistoryResult] = await Promise.all([
       supabase.from('exchange_rate_settings').select('*').eq('branch_id', branchId).maybeSingle(),
-      supabase.from('exchange_rate_history').select('*').eq('branch_id', branchId).order('effective_on', { ascending: false }).order('created_at', { ascending: false }).limit(120)
+      historyQuery().range(0, 999)
     ]);
-    if (settingResult.error || historyResult.error) {
-      setError((settingResult.error || historyResult.error).message + ' — проверьте, что SQL-миграция курса валют выполнена.');
+    if (settingResult.error || firstHistoryResult.error) {
+      setError((settingResult.error || firstHistoryResult.error).message + ' — проверьте, что SQL-миграция курса валют выполнена.');
       return;
     }
     const nextSettings = { mode: 'manual', current_rate: null, max_daily_change_pct: 5, ...(settingResult.data || {}) };
     setSettings(nextSettings);
     setThreshold(String(nextSettings.max_daily_change_pct ?? 5));
-    const records = historyResult.data || [];
+    const records = [...(firstHistoryResult.data || [])];
+    // Fetch every page so the all-time graph is not silently limited to the newest 120 entries.
+    while (records.length > 0 && records.length % 1000 === 0) {
+      const { data: nextPage, error: pageError } = await historyQuery().range(records.length, records.length + 999);
+      if (pageError) { setError(pageError.message); return; }
+      records.push(...(nextPage || []));
+      if (!nextPage || nextPage.length < 1000) break;
+    }
     setHistory(records);
     setPending(records.filter(item => item.status === 'pending'));
-    const current = records.find(item => item.status === 'active');
-    if (current) setRateInput(String(current.rate));
+    const current = records.find(item => item.status === 'active' &&
+      (!nextSettings.reset_at || new Date(item.created_at) > new Date(nextSettings.reset_at)));
+    setRateInput(current ? String(current.rate) : '');
   }
 
   useEffect(() => {
