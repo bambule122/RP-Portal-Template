@@ -216,10 +216,10 @@ export default function ExchangeRatePage({ supabase, branchId, isAdmin, branchAr
             <button type="button" key={value} className={chartPeriod === value ? 'is-selected' : ''} onClick={() => { setChartPeriod(value); setHoveredPoint(null); }}>{label}</button>
           )}
         </div>
-        {chart && selectedChartPoint && <div className="exchange-chart-selected"><strong>{money(selectedChartPoint.item.rate)} ВР</strong><span>за 1 $ · {dateText(selectedChartPoint.item.effective_on)}</span></div>}
+        {chart && selectedChartPoint && <div className="exchange-chart-selected"><strong>{money(selectedChartPoint.item.rate)} {currencyCode}</strong><span>за 1 $ · {dateText(selectedChartPoint.item.effective_on)}</span></div>}
       </div>
       {chart ? <div className="exchange-chart">
-        <svg viewBox="0 0 760 270" role="img" aria-label="История курса доллара к верхославскому рублю. Наведите курсор на точку, чтобы увидеть значение." onMouseLeave={() => setHoveredPoint(null)}>
+        <svg viewBox="0 0 760 270" role="img" aria-label="История курса доллара к выбранной валюте. Наведите курсор на точку, чтобы увидеть значение." onMouseLeave={() => setHoveredPoint(null)}>
           <defs><linearGradient id="exchange-chart-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="var(--accent,#2f6f9f)" stopOpacity=".25"/><stop offset="100%" stopColor="var(--accent,#2f6f9f)" stopOpacity="0"/></linearGradient></defs>
           {chart.ticks.map((tick,index) => <g key={index}><line x1="66" y1={tick.y} x2="716" y2={tick.y} className="exchange-grid-line"/><text x="54" y={tick.y+4} textAnchor="end" className="exchange-y-label">{money(tick.value)}</text></g>)}
           <path d={chart.area} className="exchange-area"/>
@@ -231,7 +231,7 @@ export default function ExchangeRatePage({ supabase, branchId, isAdmin, branchAr
               tabIndex="0" role="button"
               aria-label={dateText(point.item.effective_on) + ': 1 доллар = ' + money(point.item.rate) + ' ' + currencyCode}
               onMouseEnter={() => setHoveredPoint(point)} onFocus={() => setHoveredPoint(point)} onClick={() => setHoveredPoint(point)}>
-              <title>{dateText(point.item.effective_on)} · 1 $ = {money(point.item.rate)} ВР</title>
+              <title>{dateText(point.item.effective_on)} · 1 $ = {money(point.item.rate)} {currencyCode}</title>
             </circle>
           </g>)}
           {chart.labels.map((point,index) => <text key={index} x={point.x} y="246" textAnchor={index===0?'start':index===chart.labels.length-1?'end':'middle'} className="exchange-chart-label">{dateText(point.item.effective_on)}</text>)}
@@ -258,7 +258,7 @@ export default function ExchangeRatePage({ supabase, branchId, isAdmin, branchAr
     </div>}
 
     <div className="exchange-history"><div className="exchange-block-heading"><div><h3><History/> История курса</h3><p>Сохраняются ручные изменения, автоматические расчёты и откаты.</p></div></div>{history.length ? history.map(item=><div className="exchange-history-row" key={item.id}><div><b>1 $ = {money(item.rate)} {currencyCode}</b><small>{dateText(item.effective_on)} · {item.source === 'automatic' ? 'Автоматически' : item.source === 'rollback' ? 'Откат' : 'Вручную'} · {settings.reset_at && new Date(item.created_at) <= new Date(settings.reset_at) ? 'До полного сброса' : item.status === 'pending' ? 'Ожидает подтверждения' : item.status === 'rejected' ? 'Отклонено' : 'Действует'}</small><p>{item.note || 'Без примечания'}</p></div>{item.change_pct !== null && <span className={number(item.change_pct) >= 0 ? 'exchange-change-up' : 'exchange-change-down'}>{number(item.change_pct) > 0 ? '+' : ''}{money(item.change_pct)}%</span>}</div>) : <div className="exchange-empty"><Clock/><span>История курса пока пуста.</span></div>}</div>
-    <p className="exchange-formula-note">Автоматическая модель использует последний опубликованный показатель инфляции СВР: курс меняется пропорционально годовой инфляции, пересчитанной на число прошедших дней. Это упрощённая модель для РП, а не прогноз реального валютного рынка. Ежедневная проверка запускается при открытии этой страницы; если подключён планировщик Supabase, расчёт также выполняется ежедневно по расписанию.</p>
+    <p className="exchange-formula-note">Автоматическая модель использует последний опубликованный показатель инфляции государства: курс меняется пропорционально годовой инфляции, пересчитанной на число прошедших дней. Это упрощённая модель для РП, а не прогноз реального валютного рынка. Ежедневная проверка запускается при открытии этой страницы; если подключён планировщик Supabase, расчёт также выполняется ежедневно по расписанию.</p>
     {message && <p className="success-message">{message}</p>}
     {error && <p className="inline-error">{error}</p>}
   </section>;
