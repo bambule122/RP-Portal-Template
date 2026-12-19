@@ -77,8 +77,12 @@ export default function ExchangeRatePage({ supabase, branchId, isAdmin, branchAr
     !settings.reset_at || new Date(item.created_at) > new Date(settings.reset_at)
   ), [allActiveHistory, settings.reset_at]);
   const currentRate = number(settings.current_rate) > 0 ? number(settings.current_rate) : number(activeHistory.at(-1)?.rate);
+  // Archived records before the last reset stay in the database but are hidden from the current timeline.
+  const visibleHistory = useMemo(() => history.filter(item =>
+    !settings.reset_at || new Date(item.created_at) > new Date(settings.reset_at)
+  ), [history, settings.reset_at]);
   const chart = useMemo(() => {
-    let records = allActiveHistory;
+    let records = activeHistory;
     if (chartPeriod !== 'all') {
       const days = Number(chartPeriod);
       const cutoff = new Date();
@@ -111,7 +115,7 @@ export default function ExchangeRatePage({ supabase, branchId, isAdmin, branchAr
       area: 'M ' + points[0].x + ' 218 L ' + points.map(point => point.x + ' ' + point.y).join(' L ') + ' L ' + points[points.length - 1].x + ' 218 Z',
       labels: labelIndexes.map(index => points[index])
     };
-  }, [allActiveHistory, chartPeriod]);
+  }, [activeHistory, chartPeriod]);
   const selectedChartPoint = hoveredPoint && chart?.points.find(point => point.item.id === hoveredPoint.item.id)
     ? hoveredPoint : chart?.points.at(-1);
 
@@ -196,9 +200,18 @@ export default function ExchangeRatePage({ supabase, branchId, isAdmin, branchAr
       }
       setRateInput('');
       setThreshold('5');
-      setMessage('Курс полностью сброшен. Архив истории сохранён, автоматический режим отключён.');
+      setSettings(previous => ({
+        ...previous,
+        mode: 'manual',
+        current_rate: null,
+        max_daily_change_pct: 5,
+        reset_at: data.reset_at || new Date().toISOString()
+      }));
+      setHistory([]);
+      setPending([]);
       setHoveredPoint(null);
-      await load();
+      setMessage('Курс полностью сброшен. Архив истории сохранён.');
+
     } catch (resetError) {
       setMessage('');
       setError(resetError?.message || String(resetError) || 'Не удалось выполнить сброс курса.');
@@ -277,7 +290,7 @@ export default function ExchangeRatePage({ supabase, branchId, isAdmin, branchAr
       {pending.length > 0 && <div className="exchange-pending"><h3><AlertTriangle/> Требуют подтверждения</h3>{pending.map(item=><div className="exchange-history-row" key={item.id}><div><b>1 $ = {money(item.rate)} НВ</b><small>{dateText(item.effective_on)} · изменение {money(item.change_pct)}%</small><p>{item.note || 'Автоматическое изменение курса'}</p></div><div className="exchange-history-actions"><button type="button" className="action-button" disabled={busy || branchArchived} onClick={()=>review(item,'approve')}><Check/> Подтвердить</button><button type="button" className="secondary-submit" disabled={busy || branchArchived} onClick={()=>review(item,'reject')}><X/> Отклонить</button></div></div>)}</div>}
     </div>}
 
-    <div className="exchange-history"><div className="exchange-block-heading"><div><h3><History/> История курса</h3><p>Сохраняются ручные изменения, автоматические расчёты и откаты.</p></div></div>{history.length ? history.map(item=><div className="exchange-history-row" key={item.id}><div><b>1 $ = {money(item.rate)} НВ</b><small>{dateText(item.effective_on)} · {item.source === 'automatic' ? 'Автоматически' : item.source === 'rollback' ? 'Откат' : 'Вручную'} · {settings.reset_at && new Date(item.created_at) <= new Date(settings.reset_at) ? 'До полного сброса' : item.status === 'pending' ? 'Ожидает подтверждения' : item.status === 'rejected' ? 'Отклонено' : 'Действует'}</small><p>{item.note || 'Без примечания'}</p></div>{item.change_pct !== null && <span className={number(item.change_pct) >= 0 ? 'exchange-change-up' : 'exchange-change-down'}>{number(item.change_pct) > 0 ? '+' : ''}{money(item.change_pct)}%</span>}</div>) : <div className="exchange-empty"><Clock/><span>История курса пока пуста.</span></div>}</div>
+    <div className="exchange-history"><div className="exchange-block-heading"><div><h3><History/> История курса</h3><p>Сохраняются ручные изменения, автоматические расчёты и откаты.</p></div></div>{visibleHistory.length ? visibleHistory.map(item=><div className="exchange-history-row" key={item.id}><div><b>1 $ = {money(item.rate)} НВ</b><small>{dateText(item.effective_on)} · {item.source === 'automatic' ? 'Автоматически' : item.source === 'rollback' ? 'Откат' : 'Вручную'} · {settings.reset_at && new Date(item.created_at) <= new Date(settings.reset_at) ? 'До полного сброса' : item.status === 'pending' ? 'Ожидает подтверждения' : item.status === 'rejected' ? 'Отклонено' : 'Действует'}</small><p>{item.note || 'Без примечания'}</p></div>{item.change_pct !== null && <span className={number(item.change_pct) >= 0 ? 'exchange-change-up' : 'exchange-change-down'}>{number(item.change_pct) > 0 ? '+' : ''}{money(item.change_pct)}%</span>}</div>) : <div className="exchange-empty"><Clock/><span>История курса пока пуста.</span></div>}</div>
     <p className="exchange-formula-note">Автоматическая модель использует последний опубликованный показатель инфляции вашего проекта: курс меняется пропорционально годовой инфляции, пересчитанной на число прошедших дней. Это упрощённая модель для РП, а не прогноз реального валютного рынка. Ежедневная проверка запускается при открытии этой страницы; если подключён планировщик Supabase, расчёт также выполняется ежедневно по расписанию.</p>
     {message && <p className="success-message">{message}</p>}
     {error && <p className="inline-error">{error}</p>}
