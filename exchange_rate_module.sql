@@ -63,6 +63,7 @@ declare
 begin
   if not public.is_admin() then raise exception 'Недостаточно прав: требуется администратор.'; end if;
   if p_rate is null or p_rate <= 0 then raise exception 'Курс должен быть больше нуля.'; end if;
+  if p_effective_on > current_date then raise exception 'Нельзя установить курс на будущую дату.'; end if;
   if not exists (select 1 from public.rp_branches b where b.id=p_branch_id and b.status='active') then
     raise exception 'Нельзя менять курс архивной или отсутствующей РП-ветки.';
   end if;
@@ -143,6 +144,15 @@ begin
   if v_settings.mode <> 'auto' then return jsonb_build_object('status','manual','message','Автоматический режим отключён.'); end if;
   select * into v_last from public.exchange_rate_history where branch_id=p_branch_id and status='active'
     order by effective_on desc,created_at desc limit 1;
+  if v_last.id is null then return jsonb_build_object('status','no_initial_rate','message','Сначала задайте начальный курс вручную.'); end if;
+  -- Повторный запуск в тот же день пересчитывает дневное значение от предыдущего
+  -- действовавшего курса, а не начисляет инфляцию повторно поверх сегодняшнего результата.
+  if p_force and v_last.effective_on=current_date and v_last.source='automatic' then
+    update public.exchange_rate_history set status='rejected',
+      note=note||' · Заменено повторным расчётом администратора' where id=v_last.id;
+    select * into v_last from public.exchange_rate_history where branch_id=p_branch_id and status='active'
+      order by effective_on desc,created_at desc limit 1;
+  end if;
   if v_last.id is null then return jsonb_build_object('status','no_initial_rate','message','Сначала задайте начальный курс вручную.'); end if;
   if not p_force and v_last.effective_on >= current_date then
     return jsonb_build_object('status','already_checked','message','Курс уже проверялся сегодня.');
