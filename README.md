@@ -550,3 +550,8 @@ deployment.
 Добавлен глобальный поиск по материалам текущей РП-ветки. Доступны три фильтра: дата выпуска по РП (диапазон), ключевые слова и теги. Поиск охватывает новости и записи тематических реестров. В редакторах публикаций и реестров добавлены поля «Дата выпуска (по РП)» и «Теги» (несколько тегов через запятую).
 
 **Обновление базы данных:** после основных миграций, настройки РП-веток и миграций модулей выполните SQL-файл `global_search_tags.sql` в Supabase SQL Editor. Миграция добавляет к публикационным таблицам поля `rp_date` и `tags`, не удаляет и не переписывает существующие записи. Старые материалы без РП-даты доступны без фильтра даты.
+
+
+## Repairing the global-search schema
+
+If Supabase reports missing tables or `rp_date`/`tags` columns, run `repair_global_search_schema.sql` in the SQL Editor after `full_portal_setup.sql` and `branches_setup.sql`. It creates missing government, economy and history registers, adds RP-date and tag fields, configures permissions and reloads the schema cache. It is safe to re-run and does not delete existing records.
