@@ -571,3 +571,9 @@ For direct links and page refreshes to work on Cloudflare Workers, configure the
 If the existing deployment uses a Worker script, keep its current `main` and bindings; add the `not_found_handling` option to its existing `assets` configuration rather than replacing the Worker. Cloudflare then serves `/index.html` for navigation requests that do not match a static file. See the [Cloudflare Workers SPA routing documentation](https://developers.cloudflare.com/workers/static-assets/routing/single-page-application/).
 
 The repository currently does not contain the live Cloudflare Worker/Wrangler deployment configuration, so this setting must be added to the existing deployment configuration without changing the Worker name or its secrets.
+
+## Универсальный модуль курса валют (BETA TEST 0.5.0)
+
+Добавлена отдельная страница «Курс валют»: график истории курса USD/локальная валюта, конвертер, автоматический и ручной режимы, порог аномальных изменений, подтверждение/отклонение предложений и откат с сохранением журнала. Автоматическая модель использует показатель инфляции из `state_metrics` и является настраиваемой RP-моделью, а не прогнозом реального рынка.
+
+Для уже установленного портала выполните `exchange_rate_module.sql` после базовой схемы и `branches_setup.sql`. В пустой установке SQL модуля уже включён в конец `INSTALL_ALL.sql`. Если расширение `pg_cron` доступно в Supabase, миграция настроит ежедневный запуск; в противном случае ежедневная проверка выполняется при открытии страницы курса, с возможностью ручного пересчёта администратором.
