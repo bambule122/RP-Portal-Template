@@ -96,13 +96,4 @@ drop policy if exists "History biographies admins update" on public.history_biog
 create policy "History biographies admins update" on public.history_biographies for update to authenticated using(public.is_admin()) with check(public.is_admin());
 drop policy if exists "History biographies admins delete" on public.history_biographies;
 create policy "History biographies admins delete" on public.history_biographies for delete to authenticated using(public.is_admin());
--- Начальные подтверждённые записи СВР: только для активной ветки, без повторного добавления.
-insert into public.history_timeline(branch_id,title,year,category,summary,body,status)
-select b.id,'Основание Свободной Верхославской Республики',1900,'Основание государства','Провозглашение независимости и создание самостоятельного государства.','В 1900 году была провозглашена независимость и основана Название вашего государства.', 'published'
-from public.rp_branches b where b.status='active'
-and not exists(select 1 from public.history_timeline h where h.branch_id=b.id and h.year=1900 and h.title='Основание Свободной Верхославской Республики');
-insert into public.history_timeline(branch_id,title,year,category,summary,body,status)
-select b.id,'Начало хозяйственного и городского развития',1901,'Экономика и развитие','Началось строительство фермерских хозяйств и обустройство городов.','С 1901 года началось развитие республики через создание фермерских хозяйств, освоение земель и обустройство городов и поселений.', 'published'
-from public.rp_branches b where b.status='active'
-and not exists(select 1 from public.history_timeline h where h.branch_id=b.id and h.year=1901 and h.title='Начало хозяйственного и городского развития');
-notify pgrst,'reload schema';
+-- Универсальный шаблон не добавляет демонстрационные исторические записи. Заполните раздел фактами вашего RP-проекта.
