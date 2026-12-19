@@ -161,3 +161,6 @@
 .tag-chip-list{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 .tag-chip{display:inline-flex;align-items:center;border:1px solid var(--border);background:var(--surface);border-radius:20px;padding:3px 8px;color:var(--muted);font-size:10px}
 @media(max-width:700px){.global-search-filters{grid-template-columns:1fr}.global-tag-filter{grid-column:auto}.global-date-range{grid-template-columns:1fr 1fr}}
+
+/* Statistics card delete action */
+.metric-delete-action{display:inline-flex;align-items:center;gap:5px;margin-top:8px;font-size:11px;padding:4px 0}
