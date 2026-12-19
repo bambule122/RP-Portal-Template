@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Activity, AlertTriangle, ArrowDownLeft, ArrowLeftRight, ArrowUpRight, Check, Clock, History, RefreshCw, RotateCcw, Save, ShieldCheck, TrendingUp, X } from 'lucide-react';
-import './exchange-rate.css';
+import '../styles/exchange-rate.css';
 
 const number = value => Number.isFinite(Number(value)) ? Number(value) : 0;
 const money = value => number(value).toLocaleString('ru-RU', { maximumFractionDigits: 4 });
