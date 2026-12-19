@@ -46,7 +46,9 @@ export default function ExchangeRatePage({ supabase, branchId, isAdmin, branchAr
     async function init() {
       if (!supabase || !branchId) return;
       // Daily calculation is idempotent. The database catches up for elapsed days on first visit.
-      await supabase.rpc('via_exchange_rate_daily', { p_branch_id: branchId, p_force: false });
+      const { data: dailyResult, error: dailyError } = await supabase.rpc('via_exchange_rate_daily', { p_branch_id: branchId, p_force: false });
+      if (alive && dailyError) setError(dailyError.message);
+      if (alive && dailyResult?.message && ['missing_inflation','pending','pending_exists','no_initial_rate'].includes(dailyResult.status)) setMessage(dailyResult.message);
       if (alive) await load();
     }
     init();
@@ -87,6 +89,10 @@ export default function ExchangeRatePage({ supabase, branchId, isAdmin, branchAr
     if (!isAdmin || branchArchived || !branchId) return;
     if (mode === 'auto' && currentRate <= 0) { setError('Сначала задайте начальный курс вручную.'); return; }
     setBusy(true); setError(''); setMessage('');
+    if (mode === 'manual') {
+      const { error: pendingError } = await supabase.from('exchange_rate_history').update({ status: 'rejected', note: 'Отменено отключением автоматического режима' }).eq('branch_id', branchId).eq('status', 'pending');
+      if (pendingError) { setBusy(false); setError(pendingError.message); return; }
+    }
     const { error: updateError } = await supabase.from('exchange_rate_settings').upsert({
       branch_id: branchId, mode, current_rate: currentRate || null,
       max_daily_change_pct: number(threshold) || 5, updated_by: actorId || null, updated_at: new Date().toISOString()
