@@ -544,6 +544,8 @@ begin
   values(p_branch_id,p_rate,v_previous,coalesce(p_effective_on,current_date),'manual','active',
     case when v_previous is null or v_previous=0 then null else ((p_rate-v_previous)/v_previous)*100 end,
     coalesce(p_note,''),v_actor);
+  update public.exchange_rate_history set status='rejected',note=note||' · Отменено ручным вмешательством администратора'
+    where branch_id=p_branch_id and status='pending';
   insert into public.exchange_rate_settings(branch_id,mode,current_rate,updated_by,updated_at)
   values(p_branch_id,'manual',p_rate,v_actor,now())
   on conflict(branch_id) do update set mode='manual',current_rate=excluded.current_rate,updated_by=excluded.updated_by,updated_at=now();
@@ -587,6 +589,8 @@ begin
   select * into v_previous from public.exchange_rate_history where branch_id=p_branch_id and status='active'
     order by effective_on desc,created_at desc offset 1 limit 1;
   if v_previous.id is null then raise exception 'Недостаточно истории для отката.'; end if;
+  update public.exchange_rate_history set status='rejected',note=note||' · Отменено откатом администратора'
+    where branch_id=p_branch_id and status='pending';
   insert into public.exchange_rate_history(branch_id,rate,previous_rate,effective_on,source,status,change_pct,note,created_by)
   values(p_branch_id,v_previous.rate,v_current.rate,current_date,'rollback','active',
     ((v_previous.rate-v_current.rate)/nullif(v_current.rate,0))*100,
