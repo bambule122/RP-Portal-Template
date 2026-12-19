@@ -1,6 +1,6 @@
 -- VIA-SVR: точечное восстановление полного сброса курса.
 -- Выполнять в Supabase SQL Editor после exchange_rate_module.sql.
--- Скрипт идемпотентный: не удаляет историю курса и существующие настройки.
+-- Скрипт идемпотентный. Полный сброс архивирует прежнюю историю, очищая текущую временную линию.
 
 alter table public.exchange_rate_settings
   add column if not exists reset_at timestamptz;
@@ -63,14 +63,16 @@ begin
     updated_at = v_reset_at,
     reset_at = v_reset_at;
 
+  -- Закрываем все прежние записи. Они остаются в БД как архив,
+  -- но больше не участвуют в текущем курсе и графике после reset_at.
   update public.exchange_rate_history
   set status = 'rejected',
       note = case
-        when coalesce(note, '') = '' then 'Отменено полным сбросом курса'
-        else note || ' · Отменено полным сбросом курса'
+        when coalesce(note, '') = '' then 'Перенесено в архив полным сбросом курса'
+        else note || ' · Перенесено в архив полным сбросом курса'
       end
   where branch_id = p_branch_id
-    and status = 'pending';
+    and status in ('active', 'pending');
 
   insert into public.exchange_rate_reset_log(
     branch_id, performed_by, performed_at, note
@@ -83,7 +85,7 @@ begin
   return jsonb_build_object(
     'status', 'reset',
     'reset_at', v_reset_at,
-    'message', 'Курс сброшен; история сохранена.'
+    'message', 'Текущий курс сброшен; архив истории сохранён.'
   );
 end;
 $reset$;
