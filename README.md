@@ -555,3 +555,19 @@ deployment.
 ## Repairing the global-search schema
 
 If Supabase reports missing tables or `rp_date`/`tags` columns, run `repair_global_search_schema.sql` in the SQL Editor after `full_portal_setup.sql` and `branches_setup.sql`. It creates missing government, economy and history registers, adds RP-date and tag fields, configures permissions and reloads the schema cache. It is safe to re-run and does not delete existing records.
+
+## URL routing (BETA TEST 0.4.0)
+
+The portal uses browser history routing without adding a routing dependency. Main sections and subsections have stable paths, and published news can be opened at `/document/news/<publication-id>`. Browser Back/Forward navigation is supported.
+
+### Cloudflare Workers requirement
+
+For direct links and page refreshes to work on Cloudflare Workers, configure the existing Worker static-assets deployment as a single-page application. In the existing Wrangler configuration, preserve the current Worker name and other settings, and set:
+
+    [assets]
+    directory = "./dist/"
+    not_found_handling = "single-page-application"
+
+If the existing deployment uses a Worker script, keep its current `main` and bindings; add the `not_found_handling` option to its existing `assets` configuration rather than replacing the Worker. Cloudflare then serves `/index.html` for navigation requests that do not match a static file. See the [Cloudflare Workers SPA routing documentation](https://developers.cloudflare.com/workers/static-assets/routing/single-page-application/).
+
+The repository currently does not contain the live Cloudflare Worker/Wrangler deployment configuration, so this setting must be added to the existing deployment configuration without changing the Worker name or its secrets.
