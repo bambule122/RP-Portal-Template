@@ -529,6 +529,7 @@ create or replace function public.via_set_exchange_rate(
 language plpgsql security definer set search_path = '' as $$
 declare
   v_previous numeric;
+  v_current numeric;
   v_actor uuid := auth.uid();
 begin
   if not public.is_admin() then raise exception 'Недостаточно прав: требуется администратор.'; end if;
@@ -538,7 +539,7 @@ begin
     raise exception 'Нельзя менять курс архивной или отсутствующей РП-ветки.';
   end if;
   select h.rate into v_previous from public.exchange_rate_history h
-    where h.branch_id=p_branch_id and h.status='active'
+    where h.branch_id=p_branch_id and h.status='active' and h.effective_on<=coalesce(p_effective_on,current_date)
     order by h.effective_on desc, h.created_at desc limit 1;
   insert into public.exchange_rate_history(branch_id,rate,previous_rate,effective_on,source,status,change_pct,note,created_by)
   values(p_branch_id,p_rate,v_previous,coalesce(p_effective_on,current_date),'manual','active',
@@ -546,10 +547,13 @@ begin
     coalesce(p_note,''),v_actor);
   update public.exchange_rate_history set status='rejected',note=note||' · Отменено ручным вмешательством администратора'
     where branch_id=p_branch_id and status='pending';
+  select h.rate into v_current from public.exchange_rate_history h
+    where h.branch_id=p_branch_id and h.status='active'
+    order by h.effective_on desc,h.created_at desc limit 1;
   insert into public.exchange_rate_settings(branch_id,mode,current_rate,updated_by,updated_at)
-  values(p_branch_id,'manual',p_rate,v_actor,now())
+  values(p_branch_id,'manual',v_current,v_actor,now())
   on conflict(branch_id) do update set mode='manual',current_rate=excluded.current_rate,updated_by=excluded.updated_by,updated_at=now();
-  return jsonb_build_object('status','saved','rate',p_rate);
+  return jsonb_build_object('status','saved','rate',p_rate,'current_rate',v_current);
 end;
 $$;
 
