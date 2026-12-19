@@ -143,3 +143,21 @@
 /* History module */
 .history-subsections{margin-top:22px}.history-subsections .feature-card{min-height:145px}.history-admin-tools{margin:22px 0;padding:18px;border:1px solid var(--border);border-radius:12px;background:var(--surface2)}.history-admin-tools .workspace-grid{margin-top:12px}.history-workspace .history-intro{max-width:900px}.history-workspace .history-intro p{line-height:1.75;color:var(--muted)}.data-card a{display:inline-block;margin:7px 10px 7px 0;color:var(--accent)}
 @media(max-width:640px){.history-admin-tools{padding:13px}.history-subsections .feature-card{min-height:110px}}
+
+/* Global search and RP tags */
+.global-search-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:18px 0 22px}
+.global-search-filters>label,.global-tag-filter{display:flex;flex-direction:column;gap:8px;font-size:12px;font-weight:700;color:var(--text)}
+.global-search-filters input:not([type=checkbox]){width:100%;min-width:0;border:1px solid var(--border);border-radius:8px;padding:11px 12px;background:var(--surface);color:var(--text);font:inherit}
+.global-date-range{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.global-tag-filter{grid-column:1/-1}
+.global-tag-options{display:flex;flex-wrap:wrap;gap:8px}
+.global-tag-options label{display:flex;align-items:center;gap:6px;border:1px solid var(--border);border-radius:20px;padding:7px 10px;font-size:11px;font-weight:500;cursor:pointer}
+.global-tag-options input{accent-color:var(--accent)}
+.global-search-count{font-size:12px;color:var(--muted);margin:8px 0 14px}
+.global-search-results{display:flex;flex-direction:column;gap:12px}
+.global-search-result{border:1px solid var(--border);border-radius:10px;padding:16px;background:var(--surface)}
+.global-search-result h3{font-size:16px;margin:9px 0}
+.global-search-result p{font-size:12px;line-height:1.7;color:var(--muted);white-space:pre-wrap}
+.tag-chip-list{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.tag-chip{display:inline-flex;align-items:center;border:1px solid var(--border);background:var(--surface);border-radius:20px;padding:3px 8px;color:var(--muted);font-size:10px}
+@media(max-width:700px){.global-search-filters{grid-template-columns:1fr}.global-tag-filter{grid-column:auto}.global-date-range{grid-template-columns:1fr 1fr}}
