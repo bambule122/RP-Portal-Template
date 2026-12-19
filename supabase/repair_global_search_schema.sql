@@ -1,4 +1,4 @@
--- Universal RP portal: repair publication schema used by global search.
+-- VIA / RP portal: repair publication schema used by global search.
 -- Run in Supabase SQL Editor AFTER full_portal_setup.sql and branches_setup.sql.
 -- Safe to re-run: creates missing tables, adds missing columns, preserves existing records.
 

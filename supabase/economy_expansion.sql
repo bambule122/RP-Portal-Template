@@ -1,5 +1,6 @@
--- Универсальное экономическое расширение: дополнительные поля реестра предприятий.
--- Выполнять после full_portal_setup.sql и branches_setup.sql.
+-- Экономическое расширение ВИА: дополнительные поля реестра предприятий.
+-- Выполнять после full_portal_setup.sql, repair_portal_schema.sql,
+-- branches_setup.sql и notifications_gis_economy.sql.
 -- Скрипт идемпотентен и не удаляет существующие записи.
 
 alter table public.enterprises
@@ -15,4 +16,6 @@ create index if not exists enterprises_branch_industry_idx
 create index if not exists enterprises_branch_status_idx
   on public.enterprises(branch_id, status);
 
+-- Доступ наследуется от существующих RLS-политик таблицы enterprises:
+-- публичное чтение, изменение только администраторами.
 notify pgrst, 'reload schema';

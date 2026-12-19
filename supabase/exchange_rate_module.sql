@@ -231,7 +231,7 @@ begin
   end if;
   insert into public.exchange_rate_history(branch_id,rate,previous_rate,effective_on,source,status,change_pct,note)
   values(p_branch_id,v_candidate,v_last.rate,current_date,'automatic','active',v_change,
-    'Ежедневный расчёт по последнему показателю инфляции государства.');
+    'Ежедневный расчёт по последнему показателю инфляции ваше государство.');
   update public.exchange_rate_settings set current_rate=v_candidate,updated_at=now() where branch_id=p_branch_id;
   return jsonb_build_object('status','applied','message','Автоматический курс обновлён.','rate',v_candidate,'change_pct',v_change);
 end;
