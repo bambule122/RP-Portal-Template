@@ -1,4 +1,4 @@
--- ВИА / СВР: полное разделение содержимого по веткам РП.
+-- RP portal: полное разделение содержимого по веткам РП.
 -- Выполнить один раз в Supabase Dashboard -> SQL Editor.
 -- Существующие материалы переносятся в первую (основную) ветку.
 
@@ -25,7 +25,7 @@ create policy "Admins manage RP branches" on public.rp_branches
 
 -- Создаём основную ветку, только если веток ещё нет.
 insert into public.rp_branches (name, description, status)
-select 'Основная ветка', 'Первоначальная ветка портала СВР.', 'active'
+select 'Основная ветка', 'Первоначальная ветка портала RP-проекта.', 'active'
 where not exists (select 1 from public.rp_branches);
 
 -- Все таблицы с данными РП получают branch_id.
