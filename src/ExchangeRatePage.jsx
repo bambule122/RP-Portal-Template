@@ -5,6 +5,19 @@ import './exchange-rate.css';
 const number = value => Number.isFinite(Number(value)) ? Number(value) : 0;
 const money = value => number(value).toLocaleString('ru-RU', { maximumFractionDigits: 4 });
 const dateText = value => value ? new Date(value + (String(value).length === 10 ? 'T00:00:00' : '')).toLocaleDateString('ru-RU') : '—';
+const timeText = value => value ? new Date(value).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }) : '—';
+// Keep the effective calendar date, but use the record creation time to separate
+// multiple rate changes made during the same day on the chart's X axis.
+const chartTimestamp = item => {
+  const date = new Date(String(item.effective_on) + 'T00:00:00');
+  const created = item.created_at ? new Date(item.created_at) : null;
+  if (Number.isNaN(date.getTime())) return created && !Number.isNaN(created.getTime()) ? created.getTime() : 0;
+  if (created && !Number.isNaN(created.getTime())) {
+    date.setHours(created.getHours(), created.getMinutes(), created.getSeconds(), created.getMilliseconds());
+  }
+  return date.getTime();
+};
+const pointDateTimeText = item => dateText(item.effective_on) + ' · ' + timeText(item.created_at);
 
 export default function ExchangeRatePage({ supabase, branchId, isAdmin, branchArchived, actorId }) {
   const [settings, setSettings] = useState({ mode: 'manual', current_rate: null, max_daily_change_pct: 5 });
@@ -96,11 +109,12 @@ export default function ExchangeRatePage({ supabase, branchId, isAdmin, branchAr
     const padding = (maxValue - minValue) * 0.16 || Math.max(maxValue * 0.04, 0.01);
     const min = Math.max(0, minValue - padding), max = maxValue + padding;
     const span = max - min || 1;
-    const firstDate = new Date(records[0].effective_on + 'T00:00:00').getTime();
-    const lastDate = new Date(records[records.length - 1].effective_on + 'T00:00:00').getTime();
-    const dateSpan = lastDate - firstDate;
+    const timestamps = records.map(chartTimestamp);
+    const firstTimestamp = Math.min(...timestamps);
+    const lastTimestamp = Math.max(...timestamps);
+    const timeSpan = lastTimestamp - firstTimestamp;
     const points = records.map((item, index) => ({
-      x: 66 + (dateSpan > 0 ? (new Date(item.effective_on + 'T00:00:00').getTime() - firstDate) / dateSpan : index / Math.max(1, records.length - 1)) * 650,
+      x: 66 + (timeSpan > 0 ? (chartTimestamp(item) - firstTimestamp) / timeSpan : index / Math.max(1, records.length - 1)) * 650,
       y: 218 - (number(item.rate) - min) / span * 176,
       item
     }));
@@ -113,7 +127,7 @@ export default function ExchangeRatePage({ supabase, branchId, isAdmin, branchAr
       points, ticks,
       line: points.map(point => point.x + ',' + point.y).join(' '),
       area: 'M ' + points[0].x + ' 218 L ' + points.map(point => point.x + ' ' + point.y).join(' L ') + ' L ' + points[points.length - 1].x + ' 218 Z',
-      labels: labelIndexes.map(index => points[index])
+      labels: labelIndexes.map(index => ({ ...points[index], label: records.every(item => item.effective_on === records[0].effective_on) ? timeText(points[index].item.created_at) : dateText(points[index].item.effective_on) }))
     };
   }, [activeHistory, chartPeriod]);
   const selectedChartPoint = hoveredPoint && chart?.points.find(point => point.item.id === hoveredPoint.item.id)
@@ -249,7 +263,7 @@ export default function ExchangeRatePage({ supabase, branchId, isAdmin, branchAr
             <button type="button" key={value} className={chartPeriod === value ? 'is-selected' : ''} onClick={() => { setChartPeriod(value); setHoveredPoint(null); }}>{label}</button>
           )}
         </div>
-        {chart && selectedChartPoint && <div className="exchange-chart-selected"><strong>{money(selectedChartPoint.item.rate)} НВ</strong><span>за 1 $ · {dateText(selectedChartPoint.item.effective_on)}</span></div>}
+        {chart && selectedChartPoint && <div className="exchange-chart-selected"><strong>{money(selectedChartPoint.item.rate)} НВ</strong><span>за 1 $ · {pointDateTimeText(selectedChartPoint.item)}</span></div>}
       </div>
       {chart ? <div className="exchange-chart">
         <svg viewBox="0 0 760 270" role="img" aria-label="История курса доллара к верхославскому рублю. Наведите курсор на точку, чтобы увидеть значение." onMouseLeave={() => setHoveredPoint(null)}>
@@ -267,7 +281,7 @@ export default function ExchangeRatePage({ supabase, branchId, isAdmin, branchAr
               <title>{dateText(point.item.effective_on)} · 1 $ = {money(point.item.rate)} НВ</title>
             </circle>
           </g>)}
-          {chart.labels.map((point,index) => <text key={index} x={point.x} y="246" textAnchor={index===0?'start':index===chart.labels.length-1?'end':'middle'} className="exchange-chart-label">{dateText(point.item.effective_on)}</text>)}
+          {chart.labels.map((point,index) => <text key={index} x={point.x} y="246" textAnchor={index===0?'start':index===chart.labels.length-1?'end':'middle'} className="exchange-chart-label">{point.label}</text>)}
         </svg>
       </div> : <div className="exchange-empty"><Activity/><b>Нет данных за выбранный период</b><span>Выберите «Всё время» или добавьте значения курса за нужные даты.</span></div>}
     </div>
