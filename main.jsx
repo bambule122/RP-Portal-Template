@@ -56,7 +56,7 @@ const dateLabel = value => value ? new Date(value).toLocaleDateString('ru-RU') :
 const numeric = value => Number.isFinite(Number(value)) ? Number(value) : 0;
 const MONEY_FIELDS = new Set(['capital','annual_revenue','budget','revenue','expenditure','amount']);
 function formatEconomicMoney(value,currency,rate){const amount=numeric(value);const raw=String(currency||'ВР').trim().toUpperCase();const usd=['USD','$','US$'].includes(raw)||raw.includes('$')||raw.includes('ДОЛЛАР');if(!(rate>0))return amount.toLocaleString('ru-RU',{maximumFractionDigits:2})+' '+(usd?'$':'ВР');return usd?'$ '+amount.toLocaleString('ru-RU',{maximumFractionDigits:2})+' / '+(amount*rate).toLocaleString('ru-RU',{maximumFractionDigits:2})+' ВР':'$ '+(amount/rate).toLocaleString('ru-RU',{maximumFractionDigits:2})+' / '+amount.toLocaleString('ru-RU',{maximumFractionDigits:2})+' ВР';}
-function formatRecordField(item,key,rateSource){if(MONEY_FIELDS.has(key)){const period=item.fiscal_year||item.year||item.starts_on||item.created_at;const year=period?Number(String(period).slice(0,4)):null;const rate=typeof rateSource==='function'?rateSource(year):rateSource;return formatEconomicMoney(item[key],item.currency||'ВР',rate);}return String(item[key]);}
+function formatRecordField(item,key,rateSource){if(MONEY_FIELDS.has(key)){const period=item.fiscal_year||item.year||item.starts_on;const year=period?Number(String(period).slice(0,4)):null;const rate=typeof rateSource==='function'?rateSource(year):rateSource;return formatEconomicMoney(item[key],item.currency||'ВР',rate);}return String(item[key]);}
 function formatMetricAmount(value,unit,rate){if(String(unit||'').startsWith('ВР'))return formatEconomicMoney(value,'ВР',rate)+String(unit).slice(2);return Number(value).toLocaleString('ru-RU')+' '+unit;}
 
 const SECTION_PATHS = {
@@ -118,7 +118,7 @@ function App(){
  const [search,setSearch]=useState('');
  const [globalSearchKeyword,setGlobalSearchKeyword]=useState(''),[globalSearchFrom,setGlobalSearchFrom]=useState(''),[globalSearchTo,setGlobalSearchTo]=useState(''),[selectedGlobalTags,setSelectedGlobalTags]=useState([]),[globalSearchRecords,setGlobalSearchRecords]=useState([]),[globalSearchLoading,setGlobalSearchLoading]=useState(false),[globalSearchError,setGlobalSearchError]=useState('');
  const role=profile?.role||'visitor',isAdmin=role==='admin',canWrite=['admin','editor'].includes(role);
- const rateForYear = year => {const cutoff=year?String(year).slice(0,4)+'-12-31':'9999-12-31';const rows=exchangeRateHistory.filter(item=>item.effective_on<=cutoff);return numeric(rows.at(-1)?.rate)||currentExchangeRate;};
+ const rateForYear = year => {if(!year)return currentExchangeRate;const cutoff=String(year).slice(0,4)+'-12-31';const rows=exchangeRateHistory.filter(item=>item.effective_on<=cutoff);return rows.length?numeric(rows.at(-1)?.rate):0;};
  useEffect(()=>{const onPopState=()=>{const route=resolvePortalRoute(window.location.pathname);setSectionState(route.section);setSelectedArticleId(route.articleId);setMobileOpen(false);setSearch('');};window.addEventListener('popstate',onPopState);if(!initialRoute.valid)window.history.replaceState({},'','/');return()=>window.removeEventListener('popstate',onPopState);},[]);
  useEffect(()=>{if(supabase&&activeBranchId)loadExchangeRate();},[supabase,activeBranchId,section]);
  useEffect(()=>{ if(!supabase)return; supabase.auth.getSession().then(({data})=>setSession(data.session)); const {data:{subscription}}=supabase.auth.onAuthStateChange((_e,s)=>setSession(s)); return ()=>subscription.unsubscribe(); },[]);
